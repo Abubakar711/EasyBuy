@@ -1,8 +1,13 @@
-// import express from "express";
-// import { createPaymentIntentController } from "../controller/paymentController.js";
+import express from "express";
+import {
+  createCheckoutSessionController,
+  paymentStatusController,
+} from "../controller/paymentController.js";
+import { authMiddleware } from "../middleware/authMiddleware.js";
 
-// const paymentRouter = express.Router();
+const paymentRouter = express.Router();
 
-// paymentRouter.post("/create-payment-intent", createPaymentIntentController);
+paymentRouter.post("/create-checkout-session", authMiddleware, createCheckoutSessionController);
+paymentRouter.get("/payment-status/:tracker", authMiddleware, paymentStatusController);
 
-// export default paymentRouter;
+export default paymentRouter;

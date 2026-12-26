@@ -17,7 +17,7 @@ export const fetchCategories = async (req, res) => {
 
 export const createCategory = async (req, res) => {
   try {
-    const { name, description } = req.body;
+    const { name, description, image } = req.body;
 
     const getCategory = await Category.findOne({ name });
 
@@ -31,6 +31,7 @@ export const createCategory = async (req, res) => {
     await Category.create({
       name,
       description,
+      image,
     });
 
     res.status(201).json({
@@ -48,7 +49,7 @@ export const createCategory = async (req, res) => {
 export const updateCategory = async (req, res) => {
   try {
     const id = req.params.id;
-    const { name, description } = req.body;
+    const { name, description, image } = req.body;
 
     const getCategory = await Category.findOne({ _id: id });
 
@@ -59,13 +60,10 @@ export const updateCategory = async (req, res) => {
       });
     }
 
-    await Category.updateOne(
-      { _id: id },
-      {
-        name,
-        description,
-      }
-    );
+    const updateData = { name, description };
+    if (image !== undefined) updateData.image = image;
+
+    await Category.updateOne({ _id: id }, updateData);
 
     res.status(200).json({
       status: true,

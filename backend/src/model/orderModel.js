@@ -18,6 +18,14 @@ const orderSchema = new mongoose.Schema(
           type: Number,
           required: true,
         },
+        productName: {
+          type: String,
+          required: true,
+        },
+        unitPrice: {
+          type: Number,
+          required: true,
+        },
       },
     ],
     totalAmount: {

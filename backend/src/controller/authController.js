@@ -2,6 +2,72 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../model/userModel.js";
 
+export const register = async (req, res) => {
+  try {
+    const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
+    const email =
+      typeof req.body?.email === "string"
+        ? req.body.email.trim().toLowerCase()
+        : "";
+    const password =
+      typeof req.body?.password === "string" ? req.body.password : "";
+
+    if (!name || !email || !password) {
+      return res.status(400).json({
+        status: false,
+        message: "Name, email, and password are required",
+      });
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({
+        status: false,
+        message: "Please enter a valid email address",
+      });
+    }
+
+    if (password.length < 8) {
+      return res.status(400).json({
+        status: false,
+        message: "Password must be at least 8 characters",
+      });
+    }
+
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return res.status(409).json({
+        status: false,
+        message: "An account with this email already exists",
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+    await User.create({
+      name,
+      email,
+      password: hashedPassword,
+      role: "user",
+    });
+
+    return res.status(201).json({
+      status: true,
+      message: "Your account has been created. Please log in.",
+    });
+  } catch (err) {
+    if (err.code === 11000) {
+      return res.status(409).json({
+        status: false,
+        message: "An account with this email already exists",
+      });
+    }
+
+    return res.status(500).json({
+      status: false,
+      message: err.message || "Unable to create your account",
+    });
+  }
+};
+
 export const login = async (req, res) => {
   try {
     const email = req.body.email;
