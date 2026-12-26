@@ -36,7 +36,10 @@ app.post(
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.use("/public", express.static("public"));
+import path from "path";
+import { fileURLToPath } from "url";
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+app.use("/public", express.static(path.join(__dirname, "public")));
 
 app.use("/api/auth", authRouter);
 app.use("/api", userRouter);
