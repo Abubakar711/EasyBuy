@@ -1,12 +1,12 @@
 import React from "react";
 import { useCart } from "../context/CartContext";
-import { baseUrl } from "./../helper/helper";
+import { formatPrice, getImageUrl } from "./../helper/helper";
 import toast from "react-hot-toast";
-import { Navigate, useNavigate } from "react-router-dom";
-
+import { Link, useNavigate } from "react-router-dom";
+import { product1 } from "../assets/assests";
 
 const Cart = () => {
-  const Navigate = useNavigate();
+  const navigate = useNavigate();
   const { cart, removeFromCart, clearCart, increaseQty, decreaseQty } =
     useCart();
 
@@ -32,13 +32,16 @@ const Cart = () => {
   const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
 
   return (
-    <div className="max-w-4xl mx-auto p-6 mb-5">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold mb-6 flex">Shopping Cart</h1>
+    <section className="mx-auto max-w-4xl">
+      <div className="mb-6 flex items-center justify-between gap-4">
+        <div>
+          <p className="text-sm font-bold uppercase tracking-[0.2em] text-emerald-700">Your picks</p>
+          <h1 className="mt-2 text-3xl font-black text-slate-900">Shopping cart</h1>
+        </div>
         {cart.length > 0 && (
           <button
             onClick={handleClearCart}
-            className="bg-gray-600 text-white px-3 py-1 rounded hover:bg-gray-700 cursor-pointer"
+            className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:border-rose-300 hover:text-rose-700"
           >
             Clear Cart
           </button>
@@ -46,35 +49,46 @@ const Cart = () => {
       </div>
 
       {cart.length === 0 ? (
-        <p>Your cart is empty.</p>
+        <div className="rounded-2xl border border-dashed border-slate-300 px-6 py-16 text-center">
+          <p className="text-lg font-bold text-slate-800">Your cart is empty.</p>
+          <p className="mt-2 text-sm text-slate-500">Browse the collection and add something you like.</p>
+          <Link to="/products" className="mt-5 inline-flex rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-700">
+            Explore products
+          </Link>
+        </div>
       ) : (
         <div className="space-y-4">
           {cart.map((item) => (
             <div
               key={item._id}
-              className="flex items-center justify-between bg-white p-4 shadow rounded-lg"
+              className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="flex items-center space-x-4">
                 <img
-                  src={`${baseUrl}/` + item.image[0]}
+                  src={getImageUrl(Array.isArray(item.image) ? item.image[0] : item.image) || product1}
                   alt={item.name}
-                  className="w-16 h-16 object-cover rounded"
+                  onError={(event) => {
+                    event.currentTarget.src = product1;
+                  }}
+                  className="h-20 w-20 rounded-xl bg-slate-50 object-contain p-2"
                 />
                 <div>
-                  <h2 className="font-semibold">{item.name}</h2>
-                  <div className="text-gray-500 flex items-center space-x-2">
-                    <span>${item.price.toFixed(2)}</span>
-                    <div className="flex items-center border rounded">
+                  <h2 className="font-bold text-slate-900">{item.name}</h2>
+                  <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-slate-500">
+                    <span>{formatPrice(item.price)}</span>
+                    <div className="flex items-center rounded-lg border border-slate-200">
                       <button
                         onClick={() => handleDecrease(item._id)}
-                        className="px-2 bg-gray-200 hover:bg-gray-300 cursor-pointer"
+                        aria-label={`Decrease ${item.name} quantity`}
+                        className="px-3 py-1 hover:text-emerald-700"
                       >
                         −
                       </button>
                       <span className="px-3">{item.qty}</span>
                       <button
                         onClick={() => handleIncrease(item._id)}
-                        className="px-2 bg-gray-200 hover:bg-gray-300 cursor-pointer"
+                        aria-label={`Increase ${item.name} quantity`}
+                        className="px-3 py-1 hover:text-emerald-700"
                       >
                         +
                       </button>
@@ -84,33 +98,30 @@ const Cart = () => {
               </div>
 
               <div className="flex items-center space-x-4">
-                <p className="font-bold">
-                  ${(item.price * item.qty).toFixed(2)}
-                </p>
+                <p className="font-bold text-slate-900">{formatPrice(item.price * item.qty)}</p>
                 <button
                   onClick={() => handleRemove(item._id)}
-                  className="bg-red-500 text-white px-3 cursor-pointer py-1 rounded hover:bg-red-600"
+                  className="rounded-lg px-3 py-2 text-sm font-semibold text-rose-600 hover:bg-rose-50"
                 >
-                  Delete
+                  Remove
                 </button>
               </div>
             </div>
           ))}
 
-          <div className="flex justify-between items-center border-t pt-4">
-            <h2 className="text-xl font-bold">Total:</h2>
-            <span className="text-xl font-bold">${total.toFixed(2)}</span>
+          <div className="flex items-center justify-between border-t border-slate-200 pt-5">
+            <h2 className="text-xl font-bold text-slate-900">Subtotal</h2>
+            <span className="text-xl font-black text-slate-900">{formatPrice(total)}</span>
           </div>
-
           <button
-              onClick={() => Navigate("/checkout")}
-              className="bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition"
-            >
-              Proceed to Checkout
-            </button>
+            onClick={() => navigate("/checkout")}
+            className="w-full rounded-xl bg-emerald-700 px-6 py-3 font-bold text-white transition hover:bg-emerald-800 sm:w-auto"
+          >
+            Proceed to checkout
+          </button>
         </div>
       )}
-    </div>
+    </section>
   );
 };
 

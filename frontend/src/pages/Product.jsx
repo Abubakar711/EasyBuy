@@ -1,120 +1,138 @@
 import axios from "axios";
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { baseUrl } from "../helper/helper";
+import { baseUrl, formatPrice, getImageUrl } from "../helper/helper";
 import { toast } from "react-hot-toast";
 import { useCart } from "../context/CartContext";
+import { product1 } from "../assets/assests";
 
 const Product = () => {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
-  const [selectedImg, setSelectedImg] = useState("");
+  const [selectedImage, setSelectedImage] = useState("");
   const [quantity, setQuantity] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const { addToCart } = useCart();
 
-  const getProduct = async () => {
-    const response = await axios.get(`${baseUrl}/api/product/${id}`);
-    const p = response?.data?.data;
-    setProduct(p);
-
-    if (p?.image?.length > 0) {
-      setSelectedImg(`${baseUrl}/${p.image[0]}`);
-    }
-  };
-
   useEffect(() => {
-    getProduct();
-  }, []);
+    let isMounted = true;
+    setLoading(true);
+    setError("");
+    setProduct(null);
+    setQuantity(1);
 
-  if (!product)
-    return <div className="text-center py-20 text-lg">Loading...</div>;
+    axios
+      .get(`${baseUrl}/api/product/${id}`)
+      .then(({ data }) => {
+        if (!isMounted) return;
+        const loadedProduct = data?.data;
+        setProduct(loadedProduct || null);
+        setSelectedImage(
+          Array.isArray(loadedProduct?.image) && loadedProduct.image.length
+            ? getImageUrl(loadedProduct.image[0])
+            : product1
+        );
+      })
+      .catch(() => {
+        if (isMounted) setError("This product couldn't be loaded. It may have been removed.");
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [id]);
+
+  if (loading) {
+    return <p className="py-20 text-center text-slate-500">Loading product…</p>;
+  }
+
+  if (error || !product) {
+    return (
+      <div role="alert" className="mx-auto max-w-2xl rounded-2xl bg-rose-50 p-8 text-center text-rose-800">
+        {error || "Product not found."}
+      </div>
+    );
+  }
+
+  const images = Array.isArray(product.image) ? product.image : [];
+  const available = product.stock > 0 && product.isActive !== false;
 
   return (
-    <div className="max-w-6xl mx-auto p-6 grid grid-cols-1 md:grid-cols-2 gap-10 font-sans">
+    <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm md:grid-cols-2 md:p-8">
       <div>
         <img
-          src={selectedImg}
+          src={selectedImage || product1}
           alt={product.name}
-          className="w-full h-[450px] object-cover rounded-xl border"
+          onError={(event) => {
+            event.currentTarget.src = product1;
+          }}
+          className="h-[360px] w-full rounded-2xl bg-slate-50 object-contain p-6 sm:h-[460px]"
         />
-
-        <div className="flex gap-3 mt-4">
-          {product.image?.map((img, index) => (
+        <div className="mt-4 flex flex-wrap gap-3">
+          {images.map((image, index) => (
             <img
-              key={index}
-              src={`${baseUrl}/${img}`}
-              alt="thumb"
-              className={`w-20 h-20 object-cover rounded-lg border cursor-pointer 
-                ${
-                  selectedImg === `${baseUrl}/${img}`
-                    ? "border-black"
-                    : "border-gray-300"
-                }`}
-              onClick={() => setSelectedImg(`${baseUrl}/${img}`)}
+              key={image}
+              src={getImageUrl(image)}
+              alt={`${product.name}, image ${index + 1}`}
+              onClick={() => setSelectedImage(getImageUrl(image))}
+              onError={(event) => {
+                event.currentTarget.src = product1;
+              }}
+              className={`h-20 w-20 cursor-pointer rounded-xl border bg-slate-50 object-contain p-1 ${
+                selectedImage === getImageUrl(image) ? "border-emerald-600" : "border-slate-200"
+              }`}
             />
           ))}
         </div>
       </div>
 
       <div className="flex flex-col justify-center">
-        <h2 className="text-3xl font-semibold mb-4">{product.name}</h2>
-
-        <p className="text-red-600 text-2xl font-bold mb-4">${product.price}</p>
-
-        <p className="text-gray-700 text-base leading-relaxed mb-4">
+        <p className="text-sm font-bold uppercase tracking-[0.18em] text-emerald-700">Easybuy collection</p>
+        <h1 className="mb-4 mt-3 text-3xl font-black text-slate-900 sm:text-4xl">{product.name}</h1>
+        <p className="mb-5 text-2xl font-extrabold text-slate-900">{formatPrice(product.price)}</p>
+        <p className="mb-6 text-base leading-7 text-slate-600">
           {product.description}
         </p>
-
-        <p className="text-sm text-gray-600 mb-2">
-          <span className="font-medium">Stock:</span>{" "}
-          {product.stock > 0 ? product.stock : "Out of Stock"}
+        <p className={`mb-5 text-sm font-semibold ${available ? "text-emerald-700" : "text-rose-600"}`}>
+          {available ? `${product.stock} available` : "Currently unavailable"}
         </p>
-
-        <div className="flex items-center gap-4 mt-4">
-          {product.stock > 0 && (
-            <div className="flex items-center border rounded-lg">
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          {available && (
+            <div className="flex items-center rounded-xl border border-slate-200">
               <button
-                className="px-3 py-2 text-lg font-bold cursor-pointer"
-                onClick={() =>
-                  setQuantity(quantity > 1 ? quantity - 1 : quantity)
-                }
+                type="button"
+                aria-label="Decrease quantity"
+                className="px-4 py-3 font-bold text-slate-700 hover:text-emerald-700"
+                onClick={() => setQuantity((current) => Math.max(1, current - 1))}
               >
                 −
               </button>
-
-              <span className="px-4 py-2 text-lg font-medium border-x">
-                {quantity}
-              </span>
-
+              <span className="min-w-12 border-x border-slate-200 px-3 py-3 text-center font-semibold">{quantity}</span>
               <button
-                className="px-3 py-2 text-lg font-bold cursor-pointer"
-                onClick={() =>
-                  setQuantity(
-                    quantity < product.stock ? quantity + 1 : quantity
-                  )
-                }
+                type="button"
+                aria-label="Increase quantity"
+                className="px-4 py-3 font-bold text-slate-700 hover:text-emerald-700"
+                onClick={() => setQuantity((current) => Math.min(product.stock, current + 1))}
               >
                 +
               </button>
             </div>
           )}
           <button
-            disabled={product.stock <= 0}
+            type="button"
+            disabled={!available}
             onClick={() => {
-              if (product.stock > 0) {
-                const res = addToCart(product, quantity);
-
-                if (res.success) toast.success(res.message);
-                else toast.error(res.message);
-              }
+              const result = addToCart(product, quantity);
+              if (result.success) toast.success(result.message);
+              else toast.error(result.message);
             }}
-            className={`px-6 py-3 rounded-lg text-lg cursor-pointer transition-all ${
-              product.stock > 0
-                ? "bg-black text-white hover:bg-gray-800"
-                : "bg-gray-400 text-gray-700 cursor-not-allowed"
-            }`}
+            className="rounded-xl bg-slate-900 px-7 py-3 font-bold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-300"
           >
-            {product.stock > 0 ? "Add to Cart" : "Out of Stock"}
+            Add to cart
           </button>
         </div>
       </div>

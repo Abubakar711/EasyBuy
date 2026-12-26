@@ -1,104 +1,56 @@
-import { loadStripe } from "@stripe/stripe-js";
-import { Elements } from "@stripe/react-stripe-js";
+import { Link } from "react-router-dom";
 import { useCart } from "../context/CartContext";
-import toast from "react-hot-toast";
-import { useState } from "react";
+import { formatPrice } from "../helper/helper.js";
 import PaymentForm from "./PaymentForm";
-import { STRIPE_PUBLISHABLE_KEY } from "../helper/helper.js";
 
 const Checkout = () => {
-  const { cart, clearCart } = useCart();
-  console.log(STRIPE_PUBLISHABLE_KEY);
-  const stripePromise = loadStripe(STRIPE_PUBLISHABLE_KEY);
-  const [showPaymentModal, setShowPaymentModal] = useState(false);
-
+  const { cart } = useCart();
   const totalAmount = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
-    const orderData = {
-      products: cart.map((item) => ({
-        productId: item._id,
-        quantity: item.qty,
-      })),
-      totalAmount,
-    };
-
-    console.log("Order Submitted:", orderData);
-
-    toast.success("Order placed successfully!");
-    clearCart();
-  };
-
   return (
-    <>
-      <div className="max-w-3xl mx-auto p-6">
-        <h1 className="text-2xl font-bold mb-6">Checkout</h1>
+    <section className="mx-auto max-w-3xl">
+      <p className="text-sm font-bold uppercase tracking-[0.2em] text-emerald-700">
+        Almost there
+      </p>
+      <h1 className="mt-2 text-4xl font-black text-slate-900">Checkout</h1>
 
-        <form className="space-y-6 bg-white shadow p-6 rounded-lg">
-          <div>
-            <label className="block font-medium mb-1">Products</label>
-            <div className="border rounded p-3 bg-gray-50">
-              {cart.map((item) => (
-                <div
-                  key={item._id}
-                  className="flex justify-between py-2 border-b last:border-b-0"
-                >
-                  <span>
-                    {item.name} (x{item.qty})
-                  </span>
-                  <span>${(item.price * item.qty)}</span>
-                </div>
-              ))}
-
-              {cart.length === 0 && (
-                <p className="text-gray-500">No items in cart</p>
-              )}
-            </div>
+      {cart.length ? (
+        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h2 className="text-lg font-bold text-slate-900">Order summary</h2>
+          <div className="mt-4 divide-y divide-slate-100">
+            {cart.map((item) => (
+              <div key={item._id} className="flex justify-between gap-4 py-3 text-sm">
+                <span className="text-slate-600">
+                  {item.name} × {item.qty}
+                </span>
+                <span className="font-semibold text-slate-900">
+                  {formatPrice(item.price * item.qty)}
+                </span>
+              </div>
+            ))}
           </div>
-          <div>
-            <label className="block font-medium mb-1">Total Amount</label>
-            <input
-              value={totalAmount}
-              readOnly
-              className="w-full border p-2 rounded bg-gray-100"
-            />
+          <div className="mt-4 flex justify-between border-t border-slate-200 pt-4 text-lg font-black">
+            <span>Estimated total</span>
+            <span>{formatPrice(totalAmount)}</span>
           </div>
-          <button
-            type="button"
-            onClick={() => setShowPaymentModal(true)}
-            className="bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition"
+          <p className="mt-3 text-sm leading-6 text-slate-500">
+            The server checks current prices and stock before confirming the amount.
+            Your cart stays saved if payment or order placement fails.
+          </p>
+          <PaymentForm />
+        </div>
+      ) : (
+        <div className="mt-6 rounded-2xl border border-dashed border-slate-300 p-8 text-center">
+          <p className="text-slate-600">Your cart is empty.</p>
+          <Link
+            to="/products"
+            className="mt-4 inline-flex rounded-xl bg-slate-900 px-5 py-3 font-bold text-white hover:bg-emerald-700"
           >
-            Place Order
-          </button>
-        </form>
-      </div>
-      {showPaymentModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-
-          <div className="bg-white p-6 rounded-lg shadow-xl w-[400px] relative">
-            <button
-              onClick={() => setShowPaymentModal(false)}
-              className="absolute top-2 right-2 text-gray-500 hover:text-black"
-            >
-              ✕
-            </button>
-
-            <Elements stripe={stripePromise}>
-              <PaymentForm
-                totalAmount={totalAmount}
-                closeModal={() => setShowPaymentModal(false)}
-                afterSuccess={() => {
-                  handleSubmit();
-                }}
-              />
-            </Elements>
-          </div>
-
+            Explore products
+          </Link>
         </div>
       )}
-    </>
+    </section>
   );
 };
 

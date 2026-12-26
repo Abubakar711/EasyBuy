@@ -19,7 +19,7 @@ const authReducer = (state = initState, action) => {
 
   switch (type) {
     case LOADING:
-      state = { ...state, loading: true };
+      state = { ...state, loading: true, error: null };
       return state;
 
     case LOGIN_SUCCESS:

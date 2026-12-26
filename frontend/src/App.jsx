@@ -10,38 +10,44 @@ import Products from "./pages/Products";
 import Categories from "./pages/Categories";
 import Brands from "./pages/Brands";
 import Login from "./pages/Login";
+import Signup from "./pages/Signup";
 import ProtectedRoutes from "./components/ProtectedRoutes";
 import Admin from "./pages/admin/Admin";
 import AdminLayout from "./components/AdminLayout";
 import { Toaster } from "react-hot-toast";
 import Checkout from "./components/Checkout";
+import PaymentResult from "./pages/PaymentResult";
 
 function App() {
   return (
-    <div className="p-4 mx-auto sm:max-w-xl md:max-w-2xl lg:max-w-3xl xl:max-w-6xl">
+    <div className="min-h-screen">
       <Navbar />
-      <Routes>
-        <Route element={<ProtectedRoutes />}>
-          <Route path="/order" element={<Order />} />
-        </Route>
-        <Route path="/" element={<Home />} />
-        <Route path="/product/:id" element={<Product />} />
-        <Route path="/cart" element={<Cart />} />
-        <Route path="/products" element={<Products />} />
-        <Route path="/categories" element={<Categories />} />
-        <Route path="/brands" element={<Brands />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/checkout" element={<Checkout />} />
-        <Route
-          path="/admin/*"
-          element={
-            <AdminLayout>
-              <Admin />
-            </AdminLayout>
-          }
-        />
-        <Route path="*" element={<Page404 />} />
-      </Routes>
+      <main className="mx-auto min-h-[65vh] w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <Routes>
+          <Route element={<ProtectedRoutes />}>
+            <Route path="/order" element={<Order />} />
+            <Route path="/checkout" element={<Checkout />} />
+            <Route path="/payment/result" element={<PaymentResult />} />
+            <Route
+              path="/admin/*"
+              element={
+                <AdminLayout>
+                  <Admin />
+                </AdminLayout>
+              }
+            />
+          </Route>
+          <Route path="/" element={<Home />} />
+          <Route path="/product/:id" element={<Product />} />
+          <Route path="/cart" element={<Cart />} />
+          <Route path="/products" element={<Products />} />
+          <Route path="/categories" element={<Categories />} />
+          <Route path="/brands" element={<Brands />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+          <Route path="*" element={<Page404 />} />
+        </Routes>
+      </main>
       <Footer />
       <Toaster position="top-right" />
     </div>

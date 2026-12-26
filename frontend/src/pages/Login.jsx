@@ -1,149 +1,118 @@
-import React, { useState } from "react";
-import { logo } from "../assets/assests.js";
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
+import AuthLayout from "../components/AuthLayout";
 import { loginAction } from "../redux/auth/authAction.js";
+
+const inputClass =
+  "mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10";
 
 const Login = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-
+  const location = useLocation();
   const { loading, error } = useSelector((state) => state.auth);
-
-  const [values, setValues] = useState({
-    email: "",
-    password: "",
-  });
-
+  const [values, setValues] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState({});
 
-  const onChangeHandler = (e) => {
-    const { name, value } = e.target;
-
-    setValues({ ...values, [name]: value });
+  const onChangeHandler = (event) => {
+    const { name, value } = event.target;
+    setValues((current) => ({ ...current, [name]: value }));
+    setErrors((current) => ({ ...current, [name]: "" }));
   };
 
-  const errorHandler = () => {
-    let error = {};
+  const submitHandler = (event) => {
+    event.preventDefault();
+    const nextErrors = {};
+    const email = values.email.trim();
 
-    if (!values?.email) {
-      error.email = "Please enter email!";
-    } else {
-      // Added regex for email validation
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values?.email)) {
-        error.email = "Email is not valid!";
-      }
+    if (!email) {
+      nextErrors.email = "Please enter your email address.";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      nextErrors.email = "Please enter a valid email address.";
     }
+    if (!values.password) nextErrors.password = "Please enter your password.";
 
-    if (!values?.password) {
-      error.password = "Please enter password!";
-    }
-
-    setErrors(error);
-
-    // console.log("error", error);
-    // console.log("Object.keys(error)", Object.keys(error));
-
-    return Object.keys(error).length !== 0;
-  };
-
-  const submitHandler = async () => {
-    if (errorHandler()) {
-      return;
-    }
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length) return;
 
     dispatch(
-      loginAction(values, () => {
-        navigate("/");
-      })
+      loginAction(
+        { email: email.toLowerCase(), password: values.password },
+        () => navigate(location.state?.from?.pathname || "/", { replace: true })
+      )
     );
-
-    // try {
-    //   const response = await axios.post(`${baseUrl}/api/auth/login`, values);
-    //   //console.log(data);
-    //   const token = response?.data?.data?.token;
-    //   localStorage.setItem("token", token);
-    //   const user = response?.data?.data?.user;
-    //   setLoading(false);
-    //   setToken(token);
-    //   localStorage.setItem("token", token);
-    //   setUser(user);
-
-    // } catch (err) {
-    //   setLoginError(err?.response?.data?.message || "Something went wrong");
-    // }
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-6 py-12">
-      <div className="w-full max-w-sm space-y-6 rounded-2xl bg-white p-6 shadow-lg">
-        <div className="text-center">
-          <img src={logo} alt="Easybuy logo" className="mx-auto h-12 w-auto" />
-          <h2 className="mt-4 text-2xl font-bold text-green-600">
-            Log in to Easybuy
-          </h2>
+    <AuthLayout
+      eyebrow="Welcome back"
+      title="Log in to Easybuy"
+      description="Sign in to continue exploring and shopping your everyday favorites."
+    >
+      {location.state?.message && (
+        <p role="status" className="mb-5 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+          {location.state.message}
+        </p>
+      )}
+
+      <form onSubmit={submitHandler} className="space-y-5">
+        <div>
+          <label htmlFor="email" className="block text-sm font-semibold text-slate-700">
+            Email address
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            value={values.email}
+            onChange={onChangeHandler}
+            placeholder="you@example.com"
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? "email-error" : undefined}
+            className={`${inputClass} ${errors.email ? "border-rose-500" : ""}`}
+          />
+          {errors.email && <p id="email-error" className="mt-1 text-sm text-rose-700">{errors.email}</p>}
         </div>
 
-        <div className="space-y-4">
-          <div>
-            <label
-              htmlFor="email"
-              className="block text-sm font-medium text-gray-700"
-            >
-              Email address
-            </label>
-            <input
-              value={values?.email}
-              id="email"
-              type="email"
-              name="email"
-              onChange={onChangeHandler}
-              placeholder="you@example.com"
-              className={`"mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-green-500 focus:ring-green-500 sm:text-sm" ${
-                errors?.email && "border-red-500"
-              }`}
-            />
-            {errors?.email && (
-              <span className="text-red-500">{errors?.email}</span>
-            )}
-          </div>
-
-          <div>
-            <label
-              htmlFor="password"
-              className="block text-sm font-medium text-gray-700"
-            >
-              Password
-            </label>
-            <input
-              value={values?.password}
-              id="password"
-              type="password"
-              name="password"
-              onChange={onChangeHandler}
-              placeholder="••••••••"
-              className={`"mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-green-500 focus:ring-green-500 sm:text-sm" ${
-                errors?.email && "border-red-500"
-              }`}
-            />
-            {errors?.password && (
-              <span className="text-red-500">{errors?.password}</span>
-            )}
-          </div>
+        <div>
+          <label htmlFor="password" className="block text-sm font-semibold text-slate-700">
+            Password
+          </label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            value={values.password}
+            onChange={onChangeHandler}
+            placeholder="Enter your password"
+            aria-invalid={Boolean(errors.password)}
+            aria-describedby={errors.password ? "password-error" : undefined}
+            className={`${inputClass} ${errors.password ? "border-rose-500" : ""}`}
+          />
+          {errors.password && <p id="password-error" className="mt-1 text-sm text-rose-700">{errors.password}</p>}
         </div>
+
+        {error && <p role="alert" className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-800">{error}</p>}
 
         <button
+          type="submit"
           disabled={loading}
-          onClick={submitHandler}
-          type="button"
-          className="w-full rounded-md bg-green-500 px-4 py-2 text-white font-semibold hover:bg-green-600"
+          className="w-full rounded-xl bg-emerald-600 px-5 py-3 font-bold text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-600/20 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {loading ? "Loading...." : "Log in"}
+          {loading ? "Signing in…" : "Log in"}
         </button>
+      </form>
 
-        {error && <div className="text-red-500 text-center">{error}</div>}
-      </div>
-    </div>
+      <p className="mt-6 text-center text-sm text-slate-600">
+        New to Easybuy?{" "}
+        <Link to="/signup" className="font-bold text-emerald-800 hover:underline">
+          Create an account
+        </Link>
+      </p>
+    </AuthLayout>
   );
 };
 

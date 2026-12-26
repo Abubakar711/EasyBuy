@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useState } from "react";
 const CartContext = createContext(null);
 
 export const CartContextProvider = ({ children }) => {
@@ -67,11 +67,11 @@ export const CartContextProvider = ({ children }) => {
     return response;
   };
 
-  const clearCart = () => {
+  const clearCart = useCallback(() => {
     localStorage.removeItem("cart");
     setCart([]);
     return { success: true, message: "Cart is empty now" };
-  };
+  }, []);
 
   const increaseQty = (id) => {
     let result = { success: false, message: "No changes" };

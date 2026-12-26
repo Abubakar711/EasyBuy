@@ -1,79 +1,70 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { baseUrl } from "../helper/helper";
-import Slider from "react-slick";
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
+import { toast } from "react-hot-toast";
+import { useCart } from "../context/CartContext";
+import { formatPrice, getImageUrl } from "../helper/helper";
+import { product1 } from "../assets/assests";
 
-function SampleNextArrow(props) {
-  const { className, style, onClick } = props;
-  return (
-    <div
-      className={className}
-      style={{ ...style, display: "block", background: "pink", borderRadius: "12px",marginRight: "9px" }}
-      onClick={onClick}
-    />
-  );
-}
-
-function SamplePrevArrow(props) {
-  const { className, style, onClick } = props;
-  return (
-    <div
-      className={className}
-      style={{ ...style, display: "block", background: "pink", borderRadius: "12px",marginLeft: "9px" }}
-      onClick={onClick}
-    />
-  );
-}
 const ProductCard = (props) => {
-  const settings = {
-    dots: false,
-    infinite: true,
-    speed: 400,
-    slidesToShow: 1,
-    slidesToScroll: 1,
-    arrows: true,
-    autoplay: true,
-    autoplaySpeed: 2500,
-    nextArrow: <SampleNextArrow />,
-    prevArrow: <SamplePrevArrow />
+  const { addToCart } = useCart();
+  const image = Array.isArray(props.image) ? props.image[0] : props.image;
+  const categories = Array.isArray(props.categoryId)
+    ? props.categoryId
+    : [props.categoryId];
+
+  const handleAddToCart = () => {
+    const result = addToCart(props);
+    if (result.success) toast.success(result.message);
+    else toast.error(result.message);
   };
 
   return (
-    <Link
-      to={`/product/${props?._id}`}
-      className="rounded-lg overflow-hidden shadow-md  cursor-pointer"
-    >
-      <div className="border rounded-lg shadow p-4 bg-white">
-        <Slider {...settings}>
-          {props?.image?.map((val, index) => (
-            <img
-              key={index}
-              src={`${baseUrl}/public/${val}`}
-              alt={props?.name}
-              className="w-full h-40 object-contain mb-3"
-            />
-          ))}
-        </Slider>
-
-        <h3 className="text-lg font-bold">{props?.name}</h3>
-        <p className="text-sm text-gray-600">{props?.description}</p>
-        <p className="mt-2 text-blue-600 font-semibold">PKR {props?.price}</p>
-        {/* <p className="text-sm text-gray-500">Brand: {props?.brand.name}</p> */}
-        <p className="text-sm text-gray-500">
-          Stock: {props?.stock > 0 ? props?.stock : "Out of stock"}
-        </p>
-
-        <div>
-          {props.categoryId?.map((val, index) => (
-            <span className="bg-pink-300 px-2 py-0.5 rounded" key={index}>
-              {val?.name}
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+      <Link to={`/product/${props._id}`} className="block overflow-hidden bg-slate-50">
+        <img
+          src={getImageUrl(image) || product1}
+          alt={props.name}
+          onError={(event) => {
+            event.currentTarget.src = product1;
+          }}
+          className="h-56 w-full object-cover transition duration-300 group-hover:scale-105"
+        />
+      </Link>
+      <div className="flex flex-1 flex-col p-5">
+        <div className="mb-2 flex flex-wrap gap-2">
+          {categories.filter(Boolean).slice(0, 2).map((category) => (
+            <span
+              key={category._id || category}
+              className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800"
+            >
+              {category.name || "Shop"}
             </span>
           ))}
         </div>
+        <Link to={`/product/${props._id}`} className="text-lg font-bold text-slate-900 hover:text-emerald-700">
+          {props.name}
+        </Link>
+        <p className="mt-2 line-clamp-2 flex-1 text-sm leading-6 text-slate-600">
+          {props.description}
+        </p>
+        <div className="mt-5 flex items-center justify-between gap-3">
+          <span className="text-lg font-extrabold text-slate-900">
+            {formatPrice(props.price)}
+          </span>
+          <span className={`text-xs font-semibold ${props.stock > 0 ? "text-emerald-700" : "text-rose-600"}`}>
+            {props.stock > 0 ? `${props.stock} in stock` : "Out of stock"}
+          </span>
+        </div>
+        <button
+          type="button"
+          disabled={props.stock <= 0}
+          onClick={handleAddToCart}
+          className="mt-4 w-full rounded-xl bg-slate-900 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+        >
+          {props.stock > 0 ? "Add to cart" : "Out of stock"}
+        </button>
       </div>
-    </Link>
+    </article>
   );
 };
 

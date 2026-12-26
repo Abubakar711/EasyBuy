@@ -14,16 +14,17 @@ const app = express();
 const port = process.env.PORT || 8000;
 app.use(cors());
 
-// Connect once (cached across serverless invocations)
 let dbPromise;
 app.use(async (req, res, next) => {
   try {
     if (!dbPromise) dbPromise = connectDB();
     await dbPromise;
-  } catch (e) { /* connectDB logs errors */ }
-  next();
+    next();
+  } catch (err) {
+    dbPromise = undefined;
+    next(err);
+  }
 });
-
 
 
 app.post(
