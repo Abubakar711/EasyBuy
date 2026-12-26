@@ -7,7 +7,7 @@ export const products = [
     price: 1499,
     category: [{ _id: "66fabc1234567890abcdea11", name: "Accessories" }],
     image: [
-      "http://localhost:8000/public//uploads//images//1756827182709-782165908-logo-dark.png",
+      "/public/uploads/images/1756827182709-782165908-logo-dark.png",
     ],
     isActive: true,
     stock: 120,
@@ -20,7 +20,7 @@ export const products = [
     price: 7499,
     category: [{ _id: "66fabc1234567890abcdea12", name: "Peripherals" }],
     image: [
-      "http://localhost:8000/public\\uploads\\images\\1757345099890-675992362-product1.jpg",
+      "/public/uploads/images/1757345099890-675992362-product1.jpg",
     ],
     isActive: true,
     stock: 60,
@@ -33,7 +33,7 @@ export const products = [
     price: 4999,
     category: [{ _id: "66fabc1234567890abcdea12", name: "Peripherals" }],
     image: [
-      "http://localhost:8000/public//uploads//images//1756827182709-782165908-logo-dark.png",
+      "/public/uploads/images/1756827182709-782165908-logo-dark.png",
     ],
     isActive: true,
     stock: 45,
@@ -46,7 +46,7 @@ export const products = [
     price: 2999,
     category: [{ _id: "66fabc1234567890abcdea11", name: "Accessories" }],
     image: [
-      "http://localhost:8000/public\\uploads\\images\\1757345099890-675992362-product1.jpg",
+      "/public/uploads/images/1757345099890-675992362-product1.jpg",
     ],
     isActive: true,
     stock: 150,
@@ -59,7 +59,7 @@ export const products = [
     price: 59999,
     category: [{ _id: "66fabc1234567890abcdea13", name: "Monitors" }],
     image: [
-      "http://localhost:8000/public\\uploads\\images\\1757345099890-675992362-product1.jpg",
+      "/public/uploads/images/1757345099890-675992362-product1.jpg",
     ],
     isActive: true,
     stock: 20,
