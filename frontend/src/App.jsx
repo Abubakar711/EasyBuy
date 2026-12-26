@@ -6,7 +6,7 @@ import Product from "./pages/Product";
 import Cart from "./pages/Cart";
 import Order from "./pages/Order";
 import Page404 from "./pages/Page404";
-import Products from "./pages/products";
+import Products from "./pages/Products";
 import Categories from "./pages/Categories";
 import Brands from "./pages/Brands";
 import Login from "./pages/Login";
